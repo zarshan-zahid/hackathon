@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaintainIQ — Asset Maintenance Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14181D; --panel:#1B2027; --panel-2:#232A33;
+  --paper:#EBEDEF; --paper-2:#F6F7F8;
+  --line:#D7DBE0; --line-dark:#333B45;
+  --text:#181C21; --text-dim:#5B6570;
+  --on-dark:#E7E9EC; --on-dark-dim:#8A939E;
+  --amber:#E8A33D; --amber-deep:#B9791C; --amber-bg:#FCEFDA;
+  --green:#3FA65A; --green-bg:#E1F2E5;
+  --red:#D0483D; --red-bg:#FBE6E3;
+  --blue:#4C7EA8; --blue-bg:#E6EEF4;
+  --grey-bg:#E7E9EB;
+  --radius:4px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--paper);color:var(--text);-webkit-font-smoothing:antialiased;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+.display{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.03em;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+a{color:inherit;}
+::selection{background:var(--amber);color:var(--ink);}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+h1,h2,h3,h4,p{margin:0;}
+
+#shell{display:flex;min-height:100vh;}
+#sidebar{width:226px;flex-shrink:0;background:var(--ink);color:var(--on-dark);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;border-right:1px solid var(--line-dark);}
+.brand{padding:20px 18px 16px;border-bottom:1px solid var(--line-dark);}
+.brand-mark{display:flex;align-items:center;gap:10px;}
+.brand-chip{width:30px;height:30px;border:2px solid var(--amber);border-radius:6px;position:relative;flex-shrink:0;}
+.brand-chip::before,.brand-chip::after{content:'';position:absolute;width:4px;height:4px;background:var(--amber);border-radius:1px;}
+.brand-chip::before{top:5px;left:5px;} .brand-chip::after{bottom:5px;right:5px;}
+.brand-title{font-family:'Oswald',sans-serif;font-size:17px;font-weight:600;letter-spacing:.04em;line-height:1;}
+.brand-sub{font-size:10px;color:var(--on-dark-dim);margin-top:3px;letter-spacing:.09em;text-transform:uppercase;}
+.facility-tag{margin-top:13px;font-size:11px;color:var(--on-dark-dim);padding:7px 9px;background:var(--panel);border:1px solid var(--line-dark);border-radius:var(--radius);display:flex;justify-content:space-between;gap:6px;align-items:center;}
+.facility-tag b{color:var(--on-dark);font-weight:600;}
+nav.navlist{padding:8px;flex:1;overflow-y:auto;}
+.navsection{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-dark-dim);padding:14px 10px 6px;}
+.navitem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius);color:var(--on-dark-dim);font-size:13px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;margin-bottom:1px;}
+.navitem svg{width:15px;height:15px;flex-shrink:0;}
+.navitem:hover{background:var(--panel);color:var(--on-dark);}
+.navitem.active{background:var(--panel-2);color:var(--amber);box-shadow:inset 3px 0 0 var(--amber);}
+.navitem .count{margin-left:auto;font-size:10px;background:var(--panel);padding:1px 6px;border-radius:10px;color:var(--on-dark-dim);font-family:'IBM Plex Mono',monospace;}
+.navitem.active .count{color:var(--amber);background:rgba(232,163,61,.14);}
+.sidebar-foot{padding:12px 16px;border-top:1px solid var(--line-dark);font-size:10px;color:var(--on-dark-dim);line-height:1.5;}
+
+#main{flex:1;min-width:0;display:flex;flex-direction:column;}
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 26px;background:var(--paper-2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;gap:20px;flex-wrap:wrap;}
+.topbar-title{font-family:'Oswald',sans-serif;font-size:19px;letter-spacing:.02em;text-transform:uppercase;}
+.topbar-sub{font-size:12px;color:var(--text-dim);margin-top:1px;}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);padding:8px 14px;border-radius:var(--radius);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;}
+.btn:hover{border-color:var(--text-dim);}
+.btn-amber{background:var(--amber);border-color:var(--amber-deep);color:#241a05;}
+.btn-amber:hover{background:var(--amber-deep);color:#fff;}
+.btn-dark{background:var(--ink);border-color:var(--ink);color:#fff;}
+.btn-dark:hover{background:#000;}
+.btn-ghost{background:transparent;border-color:transparent;}
+.btn-sm{padding:5px 10px;font-size:11px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+#content{padding:22px 26px 60px;max-width:1260px;width:100%;margin:0 auto;}
+
+/* KPIs */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px;}
+.kpi-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;position:relative;overflow:hidden;}
+.kpi-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kcolor,var(--blue));}
+.kpi-num{font-family:'Oswald',sans-serif;font-size:28px;font-weight:600;line-height:1;}
+.kpi-label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:6px;}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:18px;}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;gap:10px;flex-wrap:wrap;}
+.panel-title{font-family:'Oswald',sans-serif;font-size:14.5px;text-transform:uppercase;letter-spacing:.05em;}
+.panel-note{font-size:11.5px;color:var(--text-dim);}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em;}
+.led{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.led.green{background:var(--green);box-shadow:0 0 0 2px var(--green-bg);}
+.led.amber{background:var(--amber);box-shadow:0 0 0 2px var(--amber-bg);}
+.led.red{background:var(--red);box-shadow:0 0 0 2px var(--red-bg);}
+
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;}
+.bar-track{flex:1;height:8px;background:var(--grey-bg);border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;}
+.bar-label{width:100px;flex-shrink:0;color:var(--text-dim);font-weight:600;font-size:11.5px;}
+.bar-val{width:26px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:11.5px;flex-shrink:0;}
+
+.activity-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--paper);font-size:12.5px;}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);margin-top:6px;flex-shrink:0;}
+.activity-time{color:var(--text-dim);font-size:11px;font-family:'IBM Plex Mono',monospace;white-space:nowrap;}
+
+table.simple{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.simple th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim);padding:6px 10px;border-bottom:1px solid var(--line);}
+table.simple td{padding:9px 10px;border-bottom:1px solid var(--paper);vertical-align:middle;}
+table.simple tr:hover td{background:var(--paper-2);}
+.link-row{background:none;border:none;padding:0;text-align:left;color:var(--blue);font-weight:600;cursor:pointer;font-size:12.5px;}
+.link-row:hover{text-decoration:underline;}
+
+/* Asset nameplate */
+.plate-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+.plate{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:0;overflow:hidden;text-align:left;width:100%;position:relative;}
+.plate::after{content:'';position:absolute;inset:0;border:1px solid transparent;border-radius:var(--radius);pointer-events:none;}
+.plate:hover{border-color:var(--ink);}
+.plate-top{background:var(--ink);color:var(--on-dark);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;}
+.plate-id{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--amber);letter-spacing:.03em;}
+.plate-body{padding:12px;display:flex;gap:12px;}
+.plate-info{flex:1;min-width:0;}
+.plate-name{font-weight:700;font-size:13.5px;margin-bottom:2px;}
+.plate-loc{font-size:11px;color:var(--text-dim);margin-bottom:8px;}
+.plate-cat{display:inline-block;font-size:10px;background:var(--grey-bg);padding:2px 7px;border-radius:3px;margin-bottom:9px;font-weight:600;color:var(--text-dim);}
+.plate-health{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-dim);}
+.plate-health .bar-track{width:60px;height:5px;}
+.qr-grid{display:grid;grid-template-columns:repeat(7,1fr);width:52px;height:52px;flex-shrink:0;background:#fff;border:1px solid var(--line);padding:3px;border-radius:2px;}
+.qr-cell{background:transparent;}
+.qr-cell.on{background:var(--ink);}
+
+/* status/priority badges */
+.badge-status{background:var(--grey-bg);color:var(--text-dim);}
+.badge-status.reported{background:var(--grey-bg);color:#495057;}
+.badge-status.assigned{background:var(--amber-bg);color:var(--amber-deep);}
+.badge-status.in_progress{background:var(--blue-bg);color:var(--blue);}
+.badge-status.resolved{background:var(--green-bg);color:var(--green);}
+.badge-status.verified{background:var(--ink);color:#fff;}
+.badge-pri{}
+.badge-pri.critical{background:var(--red-bg);color:var(--red);}
+.badge-pri.high{background:#FCEFE0;color:var(--amber-deep);}
+.badge-pri.medium{background:var(--blue-bg);color:var(--blue);}
+.badge-pri.low{background:var(--grey-bg);color:var(--text-dim);}
+.badge-overdue{background:var(--red);color:#fff;}
+
+/* Kanban */
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:start;}
+.kanban-col{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px;min-height:120px;}
+.kanban-col-head{display:flex;justify-content:space-between;align-items:center;font-family:'Oswald',sans-serif;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:2px 4px 10px;color:var(--text-dim);border-bottom:1px solid var(--line);margin-bottom:9px;}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:10px 11px;margin-bottom:9px;font-size:12px;}
+.kcard-top{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;align-items:flex-start;}
+.kcard-wo{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);}
+.kcard-title{font-weight:700;font-size:12.5px;margin-bottom:3px;line-height:1.3;}
+.kcard-asset{font-size:11px;color:var(--text-dim);margin-bottom:8px;}
+.kcard-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;}
+.kcard select{font-size:11px;padding:4px 6px;border-radius:3px;border:1px solid var(--line);width:100%;}
+.time-ago{font-size:10.5px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;}
+
+/* forms */
+.field{margin-bottom:13px;}
+.field label{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim);margin-bottom:5px;}
+.field input[type=text],.field input[type=tel],.field input[type=email],.field textarea,.field select{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius);font-size:13px;background:#fff;color:var(--text);
+}
+.field textarea{resize:vertical;min-height:80px;}
+.hint{font-size:11px;color:var(--text-dim);margin-top:5px;}
+.hint.active{color:var(--amber-deep);font-weight:600;}
+.file-drop{border:1.5px dashed var(--line);border-radius:var(--radius);padding:14px;text-align:center;font-size:12px;color:var(--text-dim);cursor:pointer;background:var(--paper-2);}
+.file-drop:hover{border-color:var(--blue);}
+.photo-preview{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.photo-preview img{width:56px;height:56px;object-fit:cover;border-radius:3px;border:1px solid var(--line);}
+
+/* public page */
+.public-wrap{max-width:640px;margin:0 auto;}
+.public-plate{background:var(--ink);color:#fff;border-radius:6px;padding:22px 24px;display:flex;gap:18px;align-items:center;margin-bottom:18px;}
+.public-plate .qr-grid{width:74px;height:74px;background:#fff;}
+.public-name{font-family:'Oswald',sans-serif;font-size:22px;text-transform:uppercase;}
+.public-id{font-family:'IBM Plex Mono',monospace;color:var(--amber);font-size:12px;margin-top:2px;}
+.public-loc{color:var(--on-dark-dim);font-size:12.5px;margin-top:4px;}
+.public-status-row{margin-top:10px;display:flex;gap:8px;align-items:center;}
+
+.timeline{border-left:2px solid var(--line);margin-left:6px;padding-left:16px;}
+.tl-item{position:relative;padding-bottom:16px;}
+.tl-item::before{content:'';position:absolute;left:-20.5px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 1px var(--line);}
+.tl-item.evidence::before{background:var(--amber);}
+.tl-item:last-child{padding-bottom:0;}
+.tl-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+.tl-note{font-size:12.5px;color:var(--text-dim);margin-top:3px;}
+
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:13px 18px;border-radius:var(--radius);font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:100;border-left:3px solid var(--amber);max-width:320px;}
+
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--line);}
+.tab{padding:9px 14px;font-size:12.5px;font-weight:600;color:var(--text-dim);border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.tab.active{color:var(--ink);border-bottom-color:var(--amber);}
+
+.tech-list{display:flex;flex-direction:column;gap:8px;}
+.tech-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;text-align:left;width:100%;}
+.tech-item:hover{border-color:var(--text-dim);}
+.tech-item.active{border-color:var(--ink);background:var(--paper-2);box-shadow:inset 3px 0 0 var(--amber);}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-weight:600;font-size:12.5px;color:#fff;flex-shrink:0;}
+.tech-name{font-weight:700;font-size:13px;}
+.tech-spec{font-size:11px;color:var(--text-dim);}
+.tech-count{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);}
+
+.grid2{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start;}
+.empty{padding:30px;text-align:center;color:var(--text-dim);font-size:13px;}
+
+.rec-flag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;}
+.rec-flag.urgent{background:var(--red-bg);color:var(--red);}
+.rec-flag.elevated{background:var(--amber-bg);color:var(--amber-deep);}
+.rec-flag.normal{background:var(--green-bg);color:var(--green);}
+
+@media (max-width:900px){
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .kanban{grid-template-columns:1fr;}
+  .grid2{grid-template-columns:1fr;}
+  #sidebar{width:70px;}
+  .brand-title,.brand-sub,.facility-tag,.navitem span:not(.count),.navsection,.sidebar-foot{display:none;}
+  .navitem{justify-content:center;}
+}
+</style>
+</head>
+<body>
+<div id="shell">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <div class="brand-chip"></div>
+        <div>
+          <div class="brand-title">MaintainIQ</div>
+          <div class="brand-sub">Asset Ops Platform</div>
+        </div>
+      </div>
+      <div class="facility-tag"><span>Site</span><b id="facilityName">Riverton Campus</b></div>
+    </div>
+    <nav class="navlist" id="navlist"></nav>
+    <div class="sidebar-foot">Demo build · all data is in‑memory<br>and resets on reload.</div>
+  </aside>
+  <div id="main">
+    <div id="topbar">
+      <div>
+        <div class="topbar-title" id="pageTitle">Overview</div>
+        <div class="topbar-sub" id="pageSub">Portfolio health at a glance</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" data-action="nav" data-view="scan">▦ Simulate QR Scan</button>
+        <button class="btn btn-amber" data-action="nav" data-view="triage">Open Triage Board</button>
+      </div>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<script>
+/* ============================= DATA ============================= */
+const NOW = new Date('2026-07-12T15:00:00');
+
+const NAV = [
+  {section:'Command'},
+  {view:'overview', label:'Overview', icon:'grid'},
+  {view:'assets', label:'Asset Registry', icon:'box'},
+  {section:'Field'},
+  {view:'scan', label:'QR Scan Point', icon:'qr'},
+  {view:'triage', label:'Issue Triage', icon:'kanban'},
+  {view:'technician', label:'Technician Desk', icon:'wrench'},
+  {section:'Insight'},
+  {view:'preventive', label:'Preventive Care', icon:'shield'},
+];
+
+const ICONS = {
+  grid:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+  box:'<path d="M21 8l-9-5-9 5 9 5 9-5z" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M3 8v8l9 5 9-5V8M12 13v8" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="14" y="3" width="7" height="7" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="14" y="14" width="3" height="3" fill="currentColor"/><rect x="18" y="18" width="3" height="3" fill="currentColor"/>',
+  kanban:'<path d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 015.6 5.6L13 19.2 4.8 21l1.8-8.2 7.3-7.3a4 4 0 011 0z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/>',
+  shield:'<path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/>',
+};
+
+const CATEGORY_BASE_INTERVAL = {
+  'HVAC':'Quarterly', 'Electrical':'Semi-annual', 'Elevator':'Monthly',
+  'Fire Safety':'Monthly', 'Plumbing':'Quarterly', 'Kitchen Equipment':'Monthly',
+  'IT Equipment':'Annual', 'Lab Equipment':'Semi-annual', 'Furniture':'Annual'
+};
+
+let ASSETS = [
+  {id:'AST-1042', name:'Rooftop AHU-3', category:'HVAC', location:'Block C · Roof Level', install:'2018-06-11', lastService:'2026-05-02', health:68},
+  {id:'AST-1108', name:'Main Switchboard Panel B', category:'Electrical', location:'Basement · Electrical Room', install:'2016-02-20', lastService:'2026-04-12', health:54},
+  {id:'AST-1090', name:'Elevator Car 2', category:'Elevator', location:'Tower A · Shaft 2', install:'2015-09-01', lastService:'2026-05-20', health:38},
+  {id:'AST-1220', name:'Autoclave Sterilizer S2', category:'Lab Equipment', location:'Ward C · Sterile Processing', install:'2020-01-15', lastService:'2026-06-22', health:82},
+  {id:'AST-1301', name:'Kitchen Exhaust Hood', category:'Kitchen Equipment', location:'Cafeteria · Block D', install:'2019-11-03', lastService:'2026-03-01', health:76},
+  {id:'AST-1155', name:'Fire Hydrant Riser FH-04', category:'Fire Safety', location:'Block A · Ground Floor', install:'2014-07-22', lastService:'2026-02-18', health:60},
+  {id:'AST-1400', name:'Core Network Switch Rack', category:'IT Equipment', location:'Server Room B', install:'2021-08-10', lastService:'2026-06-29', health:91},
+  {id:'AST-1077', name:'Water Booster Pump 2', category:'Plumbing', location:'Basement · Pump House', install:'2017-03-19', lastService:'2026-07-04', health:47},
+  {id:'AST-1512', name:'Library Reading Hall Chiller', category:'HVAC', location:'Library Block · Level 2', install:'2022-05-30', lastService:'2026-06-12', health:88},
+  {id:'AST-1063', name:'Emergency Generator DG-1', category:'Electrical', location:'Generator Yard', install:'2013-10-05', lastService:'2026-05-05', health:33},
+];
+
+let TECHS = [
+  {id:'T-01', name:'Arun Mehta', spec:'HVAC & Refrigeration', color:'#4C7EA8'},
+  {id:'T-02', name:'Priya Nair', spec:'Electrical & Power Systems', color:'#B9791C'},
+  {id:'T-03', name:'Deepak Rao', spec:'Plumbing & Fire Safety', color:'#3FA65A'},
+  {id:'T-04', name:'Sana Iyer', spec:'IT & General Facilities', color:'#8558B0'},
+];
+
+let woCounter = 242;
+let ISSUES = [
+  {id:'WO-000241', assetId:'AST-1090', title:'Elevator stuck between floors with occupants', description:'Car 2 halted between L2 and L3, two occupants trapped, intercom used.', priority:'critical', status:'in_progress', reporter:'Security Desk', reportedAt:'2026-07-11T09:14:00', assignedTo:'T-02', evidence:[{at:'2026-07-11T09:40:00', by:'Priya Nair', type:'note', text:'Occupants safely evacuated via manual release. Investigating door interlock fault.'}], timeline:[
+    {at:'2026-07-11T09:14:00', actor:'Security Desk', action:'Reported'},
+    {at:'2026-07-11T09:20:00', actor:'Dispatch', action:'Assigned to Priya Nair'},
+    {at:'2026-07-11T09:35:00', actor:'Priya Nair', action:'Started work'},
+  ], resolutionNotes:''},
+
+  {id:'WO-000238', assetId:'AST-1063', title:'Generator fails to auto-start during power cut test', description:'Weekly test showed 40s delay before auto-start, exceeds 10s spec.', priority:'high', status:'assigned', reporter:'Facilities Manager', reportedAt:'2026-07-10T11:00:00', assignedTo:'T-02', evidence:[], timeline:[
+    {at:'2026-07-10T11:00:00', actor:'Facilities Manager', action:'Reported'},
+    {at:'2026-07-10T13:10:00', actor:'Dispatch', action:'Assigned to Priya Nair'},
+  ], resolutionNotes:''},
+
+  {id:'WO-000235', assetId:'AST-1108', title:'Burning smell near Panel B, sparks observed', description:'Staff reported burning smell and visible sparks near breaker 4.', priority:'critical', status:'resolved', reporter:'Ground Floor Staff', reportedAt:'2026-07-08T08:20:00', assignedTo:'T-02', evidence:[{at:'2026-07-08T10:05:00', by:'Priya Nair', type:'note', text:'Thermal scan confirmed hotspot at breaker 4 lugs. Isolated circuit before repair.'}], timeline:[
+    {at:'2026-07-08T08:20:00', actor:'Ground Floor Staff', action:'Reported'},
+    {at:'2026-07-08T08:40:00', actor:'Dispatch', action:'Assigned to Priya Nair'},
+    {at:'2026-07-08T09:00:00', actor:'Priya Nair', action:'Started work'},
+    {at:'2026-07-09T14:30:00', actor:'Priya Nair', action:'Resolved'},
+  ], resolutionNotes:'Replaced faulty breaker on Circuit 4 and re-torqued all lugs to spec. Thermal re-scan clear.'},
+
+  {id:'WO-000230', assetId:'AST-1077', title:'Low water pressure on floors 3–5', priority:'high', status:'verified', reporter:'Hostel Warden', reportedAt:'2026-07-02T07:45:00', assignedTo:'T-03', description:'Residents reported weak flow at all fixtures on floors 3 through 5 since morning.', evidence:[{at:'2026-07-03T09:00:00', by:'Deepak Rao', type:'note', text:'Found worn impeller on booster pump 2, pressure dropping under load.'}], timeline:[
+    {at:'2026-07-02T07:45:00', actor:'Hostel Warden', action:'Reported'},
+    {at:'2026-07-02T09:00:00', actor:'Dispatch', action:'Assigned to Deepak Rao'},
+    {at:'2026-07-03T09:00:00', actor:'Deepak Rao', action:'Started work'},
+    {at:'2026-07-04T12:00:00', actor:'Deepak Rao', action:'Resolved'},
+    {at:'2026-07-04T16:00:00', actor:'Facilities Manager', action:'Verified & closed'},
+  ], resolutionNotes:'Replaced impeller and pressure switch on Booster Pump 2. Flow tested normal on all floors.'},
+
+  {id:'WO-000228', assetId:'AST-1042', title:'Loud rattling noise from rooftop unit', priority:'medium', status:'in_progress', reporter:'Block C Faculty', reportedAt:'2026-07-09T13:10:00', assignedTo:'T-01', description:'Rattling noise audible from classrooms below during operation.', evidence:[{at:'2026-07-10T10:00:00', by:'Arun Mehta', type:'note', text:'Fan belt showing wear, ordering replacement belt + isolation mounts.'}], timeline:[
+    {at:'2026-07-09T13:10:00', actor:'Block C Faculty', action:'Reported'},
+    {at:'2026-07-09T14:00:00', actor:'Dispatch', action:'Assigned to Arun Mehta'},
+    {at:'2026-07-10T10:00:00', actor:'Arun Mehta', action:'Started work'},
+  ], resolutionNotes:''},
+
+  {id:'WO-000225', assetId:'AST-1042', title:'AHU-3 not cooling adequately in Block C classrooms', priority:'high', status:'assigned', reporter:'Facilities Desk', reportedAt:'2026-07-11T08:00:00', assignedTo:'T-01', description:'Multiple classrooms 2°C above setpoint since Monday.', evidence:[], timeline:[
+    {at:'2026-07-11T08:00:00', actor:'Facilities Desk', action:'Reported'},
+    {at:'2026-07-11T08:30:00', actor:'Dispatch', action:'Assigned to Arun Mehta'},
+  ], resolutionNotes:''},
+
+  {id:'WO-000220', assetId:'AST-1155', title:'Pressure gauge reading zero on hydrant riser FH-04', priority:'critical', status:'reported', reporter:'Fire Marshal Audit', reportedAt:'2026-07-12T09:00:00', assignedTo:null, description:'Annual audit found riser FH-04 gauge at 0 psi, possible isolation valve closed or leak.', evidence:[], timeline:[
+    {at:'2026-07-12T09:00:00', actor:'Fire Marshal Audit', action:'Reported'},
+  ], resolutionNotes:''},
+
+  {id:'WO-000218', assetId:'AST-1301', title:'Grease buildup dripping from exhaust hood filters', priority:'medium', status:'reported', reporter:'Kitchen Supervisor', reportedAt:'2026-07-12T07:30:00', assignedTo:null, description:'Filters overdue for cleaning, grease dripping onto prep surface below.', evidence:[], timeline:[
+    {at:'2026-07-12T07:30:00', actor:'Kitchen Supervisor', action:'Reported'},
+  ], resolutionNotes:''},
+
+  {id:'WO-000215', assetId:'AST-1400', title:'Intermittent network drops in Server Room B', priority:'medium', status:'resolved', reporter:'IT Helpdesk', reportedAt:'2026-06-28T10:00:00', assignedTo:'T-04', description:'Core switch dropping uplink every 20-30 minutes.', evidence:[{at:'2026-06-29T09:00:00', by:'Sana Iyer', type:'note', text:'Faulty SFP module on uplink port replaced, monitored 24h stable.'}], timeline:[
+    {at:'2026-06-28T10:00:00', actor:'IT Helpdesk', action:'Reported'},
+    {at:'2026-06-28T11:00:00', actor:'Dispatch', action:'Assigned to Sana Iyer'},
+    {at:'2026-06-29T09:00:00', actor:'Sana Iyer', action:'Resolved'},
+  ], resolutionNotes:'Replaced SFP transceiver module on uplink port 3, verified stable for 24 hours.'},
+
+  {id:'WO-000210', assetId:'AST-1220', title:'Autoclave cycle indicator light not turning green after cycle', priority:'medium', status:'verified', reporter:'Ward C Nurse', reportedAt:'2026-06-20T09:00:00', assignedTo:'T-04', description:'Indicator stays amber though cycle appears complete, causing confusion on sterility status.', evidence:[{at:'2026-06-21T09:00:00', by:'Sana Iyer', type:'note', text:'Recalibrated cycle sensor, confirmed with vendor spec sheet.'}], timeline:[
+    {at:'2026-06-20T09:00:00', actor:'Ward C Nurse', action:'Reported'},
+    {at:'2026-06-20T13:00:00', actor:'Dispatch', action:'Assigned to Sana Iyer'},
+    {at:'2026-06-21T09:00:00', actor:'Sana Iyer', action:'Resolved'},
+    {at:'2026-06-22T10:00:00', actor:'Facilities Manager', action:'Verified & closed'},
+  ], resolutionNotes:'Recalibrated the cycle-complete sensor per vendor spec. Confirmed correct indication on 3 test cycles.'},
+
+  {id:'WO-000206', assetId:'AST-1512', title:'Minor vibration noise, no performance impact', priority:'low', status:'verified', reporter:'Librarian', reportedAt:'2026-06-10T09:00:00', assignedTo:'T-01', description:'Slight vibration noted near chiller unit, cooling performance unaffected.', evidence:[], timeline:[
+    {at:'2026-06-10T09:00:00', actor:'Librarian', action:'Reported'},
+    {at:'2026-06-10T14:00:00', actor:'Dispatch', action:'Assigned to Arun Mehta'},
+    {at:'2026-06-12T10:00:00', actor:'Arun Mehta', action:'Resolved'},
+    {at:'2026-06-12T15:00:00', actor:'Facilities Manager', action:'Verified & closed'},
+  ], resolutionNotes:'Tightened mounting brackets, vibration eliminated.'},
+
+  {id:'WO-000200', assetId:'AST-1090', title:'Elevator door closing too fast, minor safety concern', priority:'high', status:'verified', reporter:'Building Staff', reportedAt:'2026-05-18T09:00:00', assignedTo:'T-02', description:'Door close speed appears faster than normal, safety sensor may need adjustment.', evidence:[], timeline:[
+    {at:'2026-05-18T09:00:00', actor:'Building Staff', action:'Reported'},
+    {at:'2026-05-18T13:00:00', actor:'Dispatch', action:'Assigned to Priya Nair'},
+    {at:'2026-05-20T10:00:00', actor:'Priya Nair', action:'Resolved'},
+    {at:'2026-05-20T16:00:00', actor:'Facilities Manager', action:'Verified & closed'},
+  ], resolutionNotes:'Adjusted door close timing and re-tested safety edge sensor to code.'},
+
+  {id:'WO-000198', assetId:'AST-1063', title:'Oil leak observed under generator base', priority:'high', status:'verified', reporter:'Grounds Staff', reportedAt:'2026-05-02T09:00:00', assignedTo:'T-02', description:'Small oil pool found beneath generator housing during rounds.', evidence:[], timeline:[
+    {at:'2026-05-02T09:00:00', actor:'Grounds Staff', action:'Reported'},
+    {at:'2026-05-02T13:00:00', actor:'Dispatch', action:'Assigned to Priya Nair'},
+    {at:'2026-05-05T10:00:00', actor:'Priya Nair', action:'Resolved'},
+    {at:'2026-05-05T15:00:00', actor:'Facilities Manager', action:'Verified & closed'},
+  ], resolutionNotes:'Replaced worn gasket at oil pan seam, cleaned housing, no further leakage after 72h check.'},
+
+  {id:'WO-000192', assetId:'AST-1108', title:'Panel B breaker tripping intermittently under load', priority:'high', status:'verified', reporter:'Facilities Desk', reportedAt:'2026-04-10T09:00:00', assignedTo:'T-02', description:'Breaker 4 trips randomly when HVAC and kitchen loads run simultaneously.', evidence:[], timeline:[
+    {at:'2026-04-10T09:00:00', actor:'Facilities Desk', action:'Reported'},
+    {at:'2026-04-10T13:00:00', actor:'Dispatch', action:'Assigned to Priya Nair'},
+    {at:'2026-04-12T10:00:00', actor:'Priya Nair', action:'Resolved'},
+    {at:'2026-04-12T15:00:00', actor:'Facilities Manager', action:'Verified & closed'},
+  ], resolutionNotes:'Rebalanced circuit loads and replaced aging breaker 4. No trips on 48h load test.'},
+];
+
+/* ============================= STATE ============================= */
+let state = {view:'overview', assetId:null, techId:'T-01', publicSubmitted:null};
+
+/* ============================= HELPERS ============================= */
+function fmtDate(s){ const d=new Date(s); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtDateTime(s){ const d=new Date(s); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+function timeAgo(s){
+  const diffMs = NOW - new Date(s);
+  const h = Math.floor(diffMs/3600000);
+  if(h<1) return Math.max(1,Math.floor(diffMs/60000))+'m ago';
+  if(h<24) return h+'h ago';
+  return Math.floor(h/24)+'d ago';
+}
+function daysAgo(s){ return Math.floor((NOW-new Date(s))/86400000); }
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return Math.abs(h); }
+function qrPattern(id){
+  const h=hashStr(id); const n=7; let cells='';
+  for(let r=0;r<n;r++){
+    for(let c=0;c<n;c++){
+      const inFinder=(r<3&&c<3)||(r<3&&c>=n-3)||(r>=n-3&&c<3);
+      let on;
+      if(inFinder){ on = !(r===1&&c===1) ? (r===0||r===2||c===0||c===2||(r===1&&c===1)) : true; if(r===1&&c===1)on=true; }
+      else { on = ((h>>((r*n+c)%30))&1)===1; }
+      cells += '<div class="qr-cell'+(on?' on':'')+'"></div>';
+    }
+  }
+  return cells;
+}
+function healthColor(h){ return h>=70?'var(--green)':h>=50?'var(--amber)':'var(--red)'; }
+function healthLed(h){ return h>=70?'green':h>=50?'amber':'red'; }
+function getAsset(id){ return ASSETS.find(a=>a.id===id); }
+function getTech(id){ return TECHS.find(t=>t.id===id); }
+function issuesForAsset(id){ return ISSUES.filter(i=>i.assetId===id).sort((a,b)=>new Date(b.reportedAt)-new Date(a.reportedAt)); }
+function isOpen(i){ return i.status!=='resolved' && i.status!=='verified'; }
+function initials(name){ return name.split(' ').map(p=>p[0]).join(''); }
+
+const STATUS_LABEL = {reported:'Reported',assigned:'Assigned',in_progress:'In Progress',resolved:'Resolved',verified:'Verified & Closed'};
+const STATUS_ORDER = ['reported','assigned','in_progress','resolved','verified'];
+
+function suggestPriority(text, category){
+  const t=(text||'').toLowerCase();
+  const critical=['fire','smoke','spark','shock','gas leak','collapse','trapped','burning smell','exposed wire','explosion','electrocut'];
+  const high=['leak','not cooling','not heating','no power','tripping','pressure zero','stuck','no water','not working','overheating','failure'];
+  const low=['minor','cosmetic','scratch','slight','small dent'];
+  if(critical.some(w=>t.includes(w))) return 'critical';
+  if(high.some(w=>t.includes(w))) return 'high';
+  if(low.some(w=>t.includes(w))) return 'low';
+  if(category==='Fire Safety' || category==='Elevator') return 'high';
+  return 'medium';
+}
+
+function computeRecommendations(){
+  return ASSETS.map(a=>{
+    const related = ISSUES.filter(i=>i.assetId===a.id);
+    const recent = related.filter(i=>daysAgo(i.reportedAt)<=120);
+    let flag='normal';
+    if(recent.length>=2 && a.health<60) flag='urgent';
+    else if(recent.length>=2 || a.health<50) flag='elevated';
+    let interval = CATEGORY_BASE_INTERVAL[a.category] || 'Quarterly';
+    let action = 'Continue standard inspection cycle.';
+    if(flag==='urgent'){
+      interval = 'Monthly';
+      action = `${recent.length} issues logged in the last 120 days and health score is low — schedule an inspection this month and consider component-level replacement.`;
+    } else if(flag==='elevated'){
+      action = `${recent.length>=2 ? recent.length+' repeat issues in 120 days' : 'Health score trending down'} — shorten inspection interval and review last service notes.`;
+    }
+    return {asset:a, flag, interval, action, recentCount:recent.length};
+  }).sort((x,y)=>{
+    const order={urgent:0,elevated:1,normal:2};
+    return order[x.flag]-order[y.flag] || x.asset.health-y.asset.health;
+  });
+}
+
+function showToast(msg){
+  const old = document.querySelector('.toast'); if(old) old.remove();
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 3200);
+}
+
+/* ============================= RENDER: SIDEBAR ============================= */
+function renderSidebar(){
+  const openCount = ISSUES.filter(isOpen).length;
+  const critCount = ISSUES.filter(i=>isOpen(i) && i.priority==='critical').length;
+  let html='';
+  NAV.forEach(item=>{
+    if(item.section){ html+=`<div class="navsection">${item.section}</div>`; return; }
+    const active = state.view===item.view ? ' active':'';
+    let count='';
+    if(item.view==='triage') count=`<span class="count">${openCount}</span>`;
+    if(item.view==='preventive'){
+      const urgent = computeRecommendations().filter(r=>r.flag==='urgent').length;
+      if(urgent) count=`<span class="count">${urgent}</span>`;
+    }
+    html+=`<button class="navitem${active}" data-action="nav" data-view="${item.view}">
+      <svg viewBox="0 0 24 24">${ICONS[item.icon]}</svg><span>${item.label}</span>${count}
+    </button>`;
+  });
+  document.getElementById('navlist').innerHTML=html;
+}
+
+const PAGE_META = {
+  overview:{title:'Overview', sub:'Portfolio health at a glance'},
+  assets:{title:'Asset Registry', sub:'Every asset\u2019s digital identity, in one place'},
+  assetDetail:{title:'Asset Detail', sub:'Full service history & identity record'},
+  scan:{title:'QR Scan Point', sub:'Simulates what happens when someone scans an asset tag'},
+  publicAsset:{title:'Public Asset Page', sub:'What the person scanning the tag sees'},
+  triage:{title:'Issue Triage', sub:'Assign, track and move issues through the workflow'},
+  technician:{title:'Technician Desk', sub:'Field workflow — start work, log evidence, resolve'},
+  preventive:{title:'Preventive Care', sub:'Recommendations computed from health & issue history'},
+};
+
+/* ============================= RENDER: MAIN DISPATCH ============================= */
+function render(){
+  renderSidebar();
+  const meta = PAGE_META[state.view] || PAGE_META.overview;
+  document.getElementById('pageTitle').textContent = meta.title;
+  document.getElementById('pageSub').textContent = meta.sub;
+  const c = document.getElementById('content');
+  if(state.view==='overview') c.innerHTML = renderOverview();
+  else if(state.view==='assets') c.innerHTML = renderAssetsGrid();
+  else if(state.view==='assetDetail') c.innerHTML = renderAssetDetail(state.assetId);
+  else if(state.view==='scan') c.innerHTML = renderScanHub();
+  else if(state.view==='publicAsset') c.innerHTML = renderPublicAsset(state.assetId);
+  else if(state.view==='triage') c.innerHTML = renderTriage();
+  else if(state.view==='technician') c.innerHTML = renderTechnician();
+  else if(state.view==='preventive') c.innerHTML = renderPreventive();
+  wirePostRender();
+  window.scrollTo(0,0);
+}
+
+/* ============================= OVERVIEW ============================= */
+function renderOverview(){
+  const open = ISSUES.filter(isOpen);
+  const overdue = open.filter(i=> (i.priority==='critical'||i.priority==='high') && daysAgo(i.reportedAt)>=1 && (i.status==='reported'||i.status==='assigned'));
+  const resolvedRecent = ISSUES.filter(i=>i.status==='resolved'||i.status==='verified');
+  const avgHrs = resolvedRecent.length ? Math.round(resolvedRecent.reduce((sum,i)=>{
+    const done = i.timeline.find(t=>t.action==='Resolved');
+    if(!done) return sum;
+    return sum + (new Date(done.at)-new Date(i.reportedAt))/3600000;
+  },0)/resolvedRecent.length) : 0;
+  const attentionAssets = ASSETS.filter(a=>a.health<60);
+
+  const byPriority = {critical:0,high:0,medium:0,low:0};
+  open.forEach(i=>byPriority[i.priority]++);
+  const maxP = Math.max(...Object.values(byPriority),1);
+  const pColors = {critical:'var(--red)',high:'var(--amber)',medium:'var(--blue)',low:'var(--text-dim)'};
+
+  const activity = ISSUES.flatMap(i=>i.timeline.map(t=>({...t, wo:i.id, assetName:getAsset(i.assetId)?.name})))
+    .sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,7);
+
+  return `
+  <div class="kpi-row">
+    <div class="kpi-card" style="--kcolor:var(--blue)"><div class="kpi-num">${open.length}</div><div class="kpi-label">Open Issues</div></div>
+    <div class="kpi-card" style="--kcolor:var(--red)"><div class="kpi-num">${overdue.length}</div><div class="kpi-label">Overdue (High/Critical)</div></div>
+    <div class="kpi-card" style="--kcolor:var(--green)"><div class="kpi-num">${avgHrs}h</div><div class="kpi-label">Avg. Resolution Time</div></div>
+    <div class="kpi-card" style="--kcolor:var(--amber)"><div class="kpi-num">${attentionAssets.length}</div><div class="kpi-label">Assets Needing Attention</div></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Open Issues by Priority</div></div>
+        ${Object.entries(byPriority).map(([p,n])=>`
+          <div class="bar-row">
+            <div class="bar-label" style="text-transform:capitalize">${p}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(n/maxP*100)||0}%;background:${pColors[p]}"></div></div>
+            <div class="bar-val">${n}</div>
+          </div>`).join('')}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Assets Needing Attention</div><div class="panel-note">Health score below 60</div></div>
+        <table class="simple"><thead><tr><th>Asset</th><th>Category</th><th>Health</th><th>Open Issues</th></tr></thead><tbody>
+        ${attentionAssets.sort((a,b)=>a.health-b.health).map(a=>{
+          const openN = ISSUES.filter(i=>i.assetId===a.id && isOpen(i)).length;
+          return `<tr><td><button class="link-row" data-action="open-asset" data-id="${a.id}">${a.name}</button><div class="mono" style="font-size:10.5px;color:var(--text-dim)">${a.id}</div></td>
+          <td>${a.category}</td>
+          <td><span class="led ${healthLed(a.health)}"></span> ${a.health}</td>
+          <td>${openN}</td></tr>`;
+        }).join('')}
+        </tbody></table>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Recent Activity</div></div>
+        ${activity.map(a=>`
+          <div class="activity-item">
+            <div class="activity-dot"></div>
+            <div style="flex:1">
+              <div><b>${a.action}</b> — <span class="mono" style="font-size:11px">${a.wo}</span></div>
+              <div style="color:var(--text-dim)">${a.assetName||''} · ${a.actor}</div>
+            </div>
+            <div class="activity-time">${timeAgo(a.at)}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================= ASSETS GRID ============================= */
+function renderAssetsGrid(){
+  return `<div class="plate-grid">
+    ${ASSETS.map(a=>{
+      const openN = ISSUES.filter(i=>i.assetId===a.id && isOpen(i)).length;
+      return `
+      <button class="plate" data-action="open-asset" data-id="${a.id}">
+        <div class="plate-top">
+          <span class="plate-id">${a.id}</span>
+          <span class="led ${healthLed(a.health)}"></span>
+        </div>
+        <div class="plate-body">
+          <div class="plate-info">
+            <div class="plate-cat">${a.category}</div>
+            <div class="plate-name">${a.name}</div>
+            <div class="plate-loc">${a.location}</div>
+            <div class="plate-health"><span>Health</span><div class="bar-track"><div class="bar-fill" style="width:${a.health}%;background:${healthColor(a.health)}"></div></div><span>${a.health}</span></div>
+            ${openN?`<div style="margin-top:7px"><span class="badge badge-pri high">${openN} open</span></div>`:''}
+          </div>
+          <div class="qr-grid">${qrPattern(a.id)}</div>
+        </div>
+      </button>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ============================= ASSET DETAIL ============================= */
+function renderAssetDetail(id){
+  const a = getAsset(id);
+  if(!a) return `<div class="empty">Asset not found.</div>`;
+  const history = issuesForAsset(id);
+  const recs = computeRecommendations().find(r=>r.asset.id===id);
+  return `
+  <button class="btn btn-ghost btn-sm" data-action="nav" data-view="assets" style="margin-bottom:14px">&larr; Back to Asset Registry</button>
+  <div class="panel" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+    <div class="qr-grid" style="width:80px;height:80px">${qrPattern(a.id)}</div>
+    <div style="flex:1;min-width:220px">
+      <div class="plate-cat">${a.category}</div>
+      <h2 class="display" style="font-size:22px;margin-bottom:2px">${a.name}</h2>
+      <div class="mono" style="color:var(--amber-deep);font-size:12.5px">${a.id}</div>
+      <div style="color:var(--text-dim);font-size:12.5px;margin-top:4px">${a.location}</div>
+    </div>
+    <div style="display:flex;gap:22px;flex-wrap:wrap">
+      <div><div class="kpi-label">Installed</div><div style="font-weight:600;font-size:13px;margin-top:3px">${fmtDate(a.install)}</div></div>
+      <div><div class="kpi-label">Last Service</div><div style="font-weight:600;font-size:13px;margin-top:3px">${fmtDate(a.lastService)}</div></div>
+      <div><div class="kpi-label">Health Score</div><div style="font-weight:600;font-size:13px;margin-top:3px"><span class="led ${healthLed(a.health)}"></span> ${a.health} / 100</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-amber btn-sm" data-action="scan" data-id="${a.id}">View Public Page</button>
+    </div>
+  </div>
+
+  ${recs && recs.flag!=='normal' ? `<div class="panel" style="border-left:3px solid ${recs.flag==='urgent'?'var(--red)':'var(--amber)'}">
+    <div class="panel-head"><div class="panel-title">Preventive Signal</div><span class="rec-flag ${recs.flag}">${recs.flag}</span></div>
+    <p style="font-size:12.5px;color:var(--text-dim)">${recs.action}</p>
+  </div>`:''}
+
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title">Permanent Service History</div><div class="panel-note">${history.length} record${history.length===1?'':'s'}</div></div>
+    ${history.length===0?`<div class="empty">No issues logged yet for this asset.</div>`:
+    history.map(i=>`
+      <div style="padding:13px 0;border-bottom:1px solid var(--paper)">
+        <div class="kcard-top">
+          <div>
+            <span class="mono" style="font-size:11px;color:var(--text-dim)">${i.id}</span>
+            <div class="kcard-title" style="margin-top:3px">${i.title}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <span class="badge badge-pri ${i.priority}">${i.priority}</span>
+            <span class="badge badge-status ${i.status}">${STATUS_LABEL[i.status]}</span>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px">Reported by ${i.reporter} · ${fmtDateTime(i.reportedAt)}${i.assignedTo?` · Assigned to ${getTech(i.assignedTo).name}`:''}</div>
+        ${i.resolutionNotes?`<div style="font-size:12.5px;background:var(--paper-2);padding:9px 11px;border-radius:3px;border-left:2px solid var(--green)"><b>Resolution:</b> ${i.resolutionNotes}</div>`:''}
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+/* ============================= SCAN HUB ============================= */
+function renderScanHub(){
+  return `
+  <div class="panel" style="text-align:center;padding:30px 20px">
+    <div class="panel-title" style="margin-bottom:6px">This is what a real QR tag does</div>
+    <p style="color:var(--text-dim);font-size:13px;max-width:520px;margin:0 auto 20px">Every physical asset carries a printed tag linking to its own page. Tap any tag below to simulate a scan and see the reporting flow a real occupant would use.</p>
+  </div>
+  <div class="plate-grid">
+    ${ASSETS.map(a=>`
+      <button class="plate" data-action="scan" data-id="${a.id}">
+        <div class="plate-top"><span class="plate-id">${a.id}</span><span class="led ${healthLed(a.health)}"></span></div>
+        <div class="plate-body">
+          <div class="plate-info">
+            <div class="plate-cat">${a.category}</div>
+            <div class="plate-name">${a.name}</div>
+            <div class="plate-loc">${a.location}</div>
+          </div>
+          <div class="qr-grid">${qrPattern(a.id)}</div>
+        </div>
+      </button>`).join('')}
+  </div>`;
+}
+
+/* ============================= PUBLIC ASSET PAGE ============================= */
+function renderPublicAsset(id){
+  const a = getAsset(id);
+  if(!a) return `<div class="empty">Asset not found.</div>`;
+  const publicStatus = a.health>=70?{label:'Operational', color:'green'}:a.health>=45?{label:'Needs Attention', color:'amber'}:{label:'Under Repair', color:'red'};
+  const recentResolved = issuesForAsset(id).filter(i=>i.status==='resolved'||i.status==='verified').slice(0,3);
+  const submitted = state.publicSubmitted === id;
+
+  return `
+  <div class="public-wrap">
+    <button class="btn btn-ghost btn-sm" data-action="nav" data-view="scan" style="margin-bottom:14px">&larr; Back to scan point</button>
+    <div class="public-plate">
+      <div class="qr-grid">${qrPattern(a.id)}</div>
+      <div>
+        <div class="public-name">${a.name}</div>
+        <div class="public-id">${a.id}</div>
+        <div class="public-loc">${a.location}</div>
+        <div class="public-status-row"><span class="led ${publicStatus.color}"></span> <span style="font-size:12.5px;font-weight:600">${publicStatus.label}</span></div>
+      </div>
+    </div>
+
+    ${submitted ? `
+    <div class="panel" style="border-left:3px solid var(--green)">
+      <div class="panel-title" style="margin-bottom:8px">Issue reported — thank you</div>
+      <p style="font-size:13px;color:var(--text-dim)">Your report <b class="mono">${submitted}</b> has been logged and sent for triage. The facilities team typically responds within a few hours for urgent issues.</p>
+      <button class="btn btn-sm" style="margin-top:10px" data-action="scan" data-id="${a.id}">Report another issue</button>
+    </div>` : `
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Report an Issue</div><div class="panel-note">Category: ${a.category}</div></div>
+      <form id="publicReportForm">
+        <div class="field">
+          <label>What's wrong?</label>
+          <input type="text" id="pr-title" placeholder="e.g. Loud noise, water leaking, not turning on" required>
+        </div>
+        <div class="field">
+          <label>Describe it a bit more</label>
+          <textarea id="pr-desc" placeholder="Where exactly, how long has it been happening, anything else useful"></textarea>
+          <div class="hint" id="pr-hint">Suggested priority updates as you type.</div>
+        </div>
+        <div class="field">
+          <label>Add a photo (optional)</label>
+          <label class="file-drop">Click to attach a photo as evidence<input type="file" id="pr-photo" accept="image/*" style="display:none"></label>
+          <div class="photo-preview" id="pr-photo-preview"></div>
+        </div>
+        <div class="field">
+          <label>Your name</label>
+          <input type="text" id="pr-name" placeholder="So we can follow up if needed" required>
+        </div>
+        <div class="field">
+          <label>Contact (optional)</label>
+          <input type="text" id="pr-contact" placeholder="Phone or email">
+        </div>
+        <button class="btn btn-amber" type="submit">Submit Report</button>
+      </form>
+    </div>`}
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Recent Service History</div><div class="panel-note">Public summary</div></div>
+      ${recentResolved.length===0? `<div class="empty">No completed service records yet.</div>` :
+      recentResolved.map(i=>`<div style="padding:9px 0;border-bottom:1px solid var(--paper);font-size:12.5px">
+        <b>${i.title}</b><div style="color:var(--text-dim)">Resolved ${fmtDate(i.timeline.find(t=>t.action==='Resolved')?.at || i.reportedAt)} by Facilities Team</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ============================= TRIAGE (Kanban) ============================= */
+function renderTriage(){
+  const cols = STATUS_ORDER;
+  return `<div class="kanban">
+    ${cols.map(status=>{
+      const items = ISSUES.filter(i=>i.status===status).sort((a,b)=>new Date(b.reportedAt)-new Date(a.reportedAt));
+      return `<div class="kanban-col">
+        <div class="kanban-col-head"><span>${STATUS_LABEL[status]}</span><span>${items.length}</span></div>
+        ${items.length===0?`<div style="font-size:11.5px;color:var(--text-dim);text-align:center;padding:14px 0">Empty</div>`:''}
+        ${items.map(i=>{
+          const a = getAsset(i.assetId);
+          const overdue = (i.priority==='critical'||i.priority==='high') && daysAgo(i.reportedAt)>=1 && (status==='reported'||status==='assigned');
+          return `<div class="kcard">
+            <div class="kcard-top">
+              <span class="kcard-wo">${i.id}</span>
+              <span class="badge badge-pri ${i.priority}">${i.priority}</span>
+            </div>
+            <div class="kcard-title">${i.title}</div>
+            <div class="kcard-asset">${a.name} · <span class="mono">${a.id}</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="time-ago">${timeAgo(i.reportedAt)}</span>
+              ${overdue?`<span class="badge badge-overdue">Overdue</span>`:''}
+            </div>
+            <div class="kcard-foot" style="flex-direction:column;align-items:stretch">
+              ${status==='reported' ? `
+                <select data-action="assign" data-issue="${i.id}">
+                  <option value="">Assign technician…</option>
+                  ${TECHS.map(t=>`<option value="${t.id}">${t.name} — ${t.spec}</option>`).join('')}
+                </select>` : ''}
+              ${status==='assigned' ? `<button class="btn btn-sm" data-action="advance-status" data-issue="${i.id}" data-to="in_progress" style="width:100%">Start Work</button>` : ''}
+              ${status==='in_progress' ? `<button class="btn btn-sm" data-action="advance-status" data-issue="${i.id}" data-to="resolved" style="width:100%">Mark Resolved</button>` : ''}
+              ${status==='resolved' ? `<button class="btn btn-amber btn-sm" data-action="advance-status" data-issue="${i.id}" data-to="verified" style="width:100%">Verify &amp; Close</button>` : ''}
+              ${i.assignedTo && status!=='reported' ? `<div class="time-ago" style="margin-top:6px">→ ${getTech(i.assignedTo).name}</div>`:''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ============================= TECHNICIAN DESK ============================= */
+function renderTechnician(){
+  const tech = getTech(state.techId);
+  const queue = ISSUES.filter(i=>i.assignedTo===tech.id && (i.status==='assigned'||i.status==='in_progress'));
+  const done = ISSUES.filter(i=>i.assignedTo===tech.id && (i.status==='resolved'||i.status==='verified')).slice(0,4);
+
+  return `<div class="grid2">
+    <div class="tech-list">
+      ${TECHS.map(t=>{
+        const active = t.id===state.techId?' active':'';
+        const cnt = ISSUES.filter(i=>i.assignedTo===t.id && (i.status==='assigned'||i.status==='in_progress')).length;
+        return `<button class="tech-item${active}" data-action="select-tech" data-id="${t.id}">
+          <div class="avatar" style="background:${t.color}">${initials(t.name)}</div>
+          <div><div class="tech-name">${t.name}</div><div class="tech-spec">${t.spec}</div></div>
+          <div class="tech-count">${cnt}</div>
+        </button>`;
+      }).join('')}
+    </div>
+    <div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">${tech.name}'s Active Queue</div><div class="panel-note">${queue.length} open</div></div>
+        ${queue.length===0?`<div class="empty">Nothing assigned right now.</div>`:
+        queue.map(i=>{
+          const a = getAsset(i.assetId);
+          return `<div style="border:1px solid var(--line);border-radius:var(--radius);padding:13px;margin-bottom:12px">
+            <div class="kcard-top">
+              <div><span class="mono" style="font-size:11px;color:var(--text-dim)">${i.id}</span><div class="kcard-title" style="margin-top:3px">${i.title}</div></div>
+              <div style="display:flex;gap:6px"><span class="badge badge-pri ${i.priority}">${i.priority}</span><span class="badge badge-status ${i.status}">${STATUS_LABEL[i.status]}</span></div>
+            </div>
+            <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">${a.name} · ${a.location} · reported ${timeAgo(i.reportedAt)}</div>
+            <p style="font-size:12.5px;color:var(--text-dim);margin-bottom:10px">${i.description||''}</p>
+            ${i.evidence.length?`<div class="timeline" style="margin-bottom:10px">
+              ${i.evidence.map(e=>`<div class="tl-item evidence"><div class="tl-note"><b>${e.by}:</b> ${e.text}</div><div class="time-ago">${fmtDateTime(e.at)}</div></div>`).join('')}
+            </div>`:''}
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              ${i.status==='assigned'?`<button class="btn btn-sm" data-action="advance-status" data-issue="${i.id}" data-to="in_progress">Start Work</button>`:''}
+              <button class="btn btn-sm btn-ghost" style="border:1px solid var(--line)" data-action="open-evidence" data-issue="${i.id}">＋ Add Evidence Note</button>
+              ${i.status==='in_progress'?`<button class="btn btn-amber btn-sm" data-action="open-resolve" data-issue="${i.id}">Mark Resolved</button>`:''}
+            </div>
+            <div id="evidence-form-${i.id}"></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Recently Completed</div></div>
+        ${done.length===0?`<div class="empty">No completed work yet.</div>`:
+        done.map(i=>`<div style="padding:8px 0;border-bottom:1px solid var(--paper);font-size:12.5px;display:flex;justify-content:space-between">
+          <span><b>${i.title}</b> — ${getAsset(i.assetId).name}</span><span class="badge badge-status ${i.status}">${STATUS_LABEL[i.status]}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function evidenceFormHtml(issueId){
+  return `<div class="panel" style="margin-top:10px;background:var(--paper-2)">
+    <div class="field"><label>Evidence Note</label><textarea id="ev-note-${issueId}" placeholder="What did you find or do?"></textarea></div>
+    <div class="field"><label>Attach Photo (optional)</label>
+      <label class="file-drop">Click to attach a photo<input type="file" accept="image/*" id="ev-photo-${issueId}" style="display:none"></label>
+      <div class="photo-preview" id="ev-photo-preview-${issueId}"></div>
+    </div>
+    <button class="btn btn-amber btn-sm" data-action="submit-evidence" data-issue="${issueId}">Save Evidence</button>
+    <button class="btn btn-ghost btn-sm" data-action="close-evidence" data-issue="${issueId}">Cancel</button>
+  </div>`;
+}
+function resolveFormHtml(issueId){
+  return `<div class="panel" style="margin-top:10px;background:var(--paper-2)">
+    <div class="field"><label>Resolution Notes (required)</label><textarea id="res-note-${issueId}" placeholder="What was done to fix this?"></textarea></div>
+    <button class="btn btn-amber btn-sm" data-action="submit-resolve" data-issue="${issueId}">Confirm Resolved</button>
+    <button class="btn btn-ghost btn-sm" data-action="close-evidence" data-issue="${issueId}">Cancel</button>
+  </div>`;
+}
+
+/* ============================= PREVENTIVE ============================= */
+function renderPreventive(){
+  const recs = computeRecommendations();
+  return `
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title">How this works</div></div>
+    <p style="font-size:12.5px;color:var(--text-dim)">Every asset's health score and issue history is checked against its category baseline. Assets with two or more issues in the last 120 days, or a health score under 60, get flagged for a shorter inspection interval — before they turn into an emergency work order.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title">Recommendations</div><div class="panel-note">${recs.filter(r=>r.flag!=='normal').length} assets flagged</div></div>
+    <table class="simple">
+      <thead><tr><th>Asset</th><th>Category</th><th>Health</th><th>Issues (120d)</th><th>Recommended Interval</th><th>Signal</th></tr></thead>
+      <tbody>
+      ${recs.map(r=>`<tr>
+        <td><button class="link-row" data-action="open-asset" data-id="${r.asset.id}">${r.asset.name}</button></td>
+        <td>${r.asset.category}</td>
+        <td><span class="led ${healthLed(r.asset.health)}"></span> ${r.asset.health}</td>
+        <td>${r.recentCount}</td>
+        <td>${r.interval}</td>
+        <td><span class="rec-flag ${r.flag}">${r.flag}</span></td>
+      </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+/* ============================= ACTIONS / EVENT WIRING ============================= */
+document.addEventListener('click', (e)=>{
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.dataset.action;
+
+  if(action==='nav'){ state.view=el.dataset.view; render(); }
+  else if(action==='open-asset'){ state.assetId=el.dataset.id; state.view='assetDetail'; render(); }
+  else if(action==='scan'){ state.assetId=el.dataset.id; state.view='publicAsset'; state.publicSubmitted=null; render(); }
+  else if(action==='select-tech'){ state.techId=el.dataset.id; render(); }
+  else if(action==='advance-status'){
+    const i = ISSUES.find(x=>x.id===el.dataset.issue);
+    const to = el.dataset.to;
+    i.status=to;
+    const actorName = to==='verified' ? 'Facilities Manager' : (i.assignedTo?getTech(i.assignedTo).name:'Dispatch');
+    const actionLabel = to==='in_progress'?'Started work':to==='resolved'?'Resolved':to==='verified'?'Verified & closed':STATUS_LABEL[to];
+    i.timeline.push({at:NOW.toISOString(), actor:actorName, action:actionLabel});
+    showToast(`${i.id} moved to "${STATUS_LABEL[to]}"`);
+    render();
+  }
+  else if(action==='open-evidence'){
+    document.getElementById('evidence-form-'+el.dataset.issue).innerHTML = evidenceFormHtml(el.dataset.issue);
+    wireFileInput('ev-photo-'+el.dataset.issue, 'ev-photo-preview-'+el.dataset.issue);
+  }
+  else if(action==='open-resolve'){
+    document.getElementById('evidence-form-'+el.dataset.issue).innerHTML = resolveFormHtml(el.dataset.issue);
+  }
+  else if(action==='close-evidence'){
+    document.getElementById('evidence-form-'+el.dataset.issue).innerHTML = '';
+  }
+  else if(action==='submit-evidence'){
+    const id = el.dataset.issue;
+    const note = document.getElementById('ev-note-'+id).value.trim();
+    if(!note){ showToast('Add a note before saving evidence.'); return; }
+    const i = ISSUES.find(x=>x.id===id);
+    const tech = getTech(i.assignedTo);
+    i.evidence.push({at:NOW.toISOString(), by:tech?tech.name:'Technician', type:'note', text:note});
+    i.timeline.push({at:NOW.toISOString(), actor:tech?tech.name:'Technician', action:'Added evidence'});
+    showToast('Evidence saved to '+id);
+    render();
+  }
+  else if(action==='submit-resolve'){
+    const id = el.dataset.issue;
+    const note = document.getElementById('res-note-'+id).value.trim();
+    if(!note){ showToast('Resolution notes are required to close out the job.'); return; }
+    const i = ISSUES.find(x=>x.id===id);
+    i.status='resolved';
+    i.resolutionNotes=note;
+    const tech = getTech(i.assignedTo);
+    i.timeline.push({at:NOW.toISOString(), actor:tech?tech.name:'Technician', action:'Resolved'});
+    showToast(id+' marked resolved — awaiting verification');
+    render();
+  }
+  else if(action==='assign'){ /* handled by change listener below */ }
+});
+
+document.addEventListener('change', (e)=>{
+  const el = e.target.closest('select[data-action="assign"]');
+  if(el && el.value){
+    const i = ISSUES.find(x=>x.id===el.dataset.issue);
+    const tech = getTech(el.value);
+    i.assignedTo = tech.id;
+    i.status='assigned';
+    i.timeline.push({at:NOW.toISOString(), actor:'Dispatch', action:'Assigned to '+tech.name});
+    showToast(i.id+' assigned to '+tech.name);
+    render();
+  }
+});
+
+function wireFileInput(inputId, previewId){
+  const input = document.getElementById(inputId);
+  if(!input) return;
+  input.addEventListener('change', ()=>{
+    const file = input.files[0];
+    if(!file) return;
+    const url = URL.createObjectURL(file);
+    document.getElementById(previewId).innerHTML = `<img src="${url}" alt="attached evidence photo">`;
+  });
+}
+
+function wirePostRender(){
+  // public report form
+  const form = document.getElementById('publicReportForm');
+  if(form){
+    const titleEl = document.getElementById('pr-title');
+    const descEl = document.getElementById('pr-desc');
+    const hintEl = document.getElementById('pr-hint');
+    const category = getAsset(state.assetId).category;
+    function updateHint(){
+      const p = suggestPriority(titleEl.value+' '+descEl.value, category);
+      const labels={critical:'Critical — flagged as urgent for immediate dispatch',high:'High — will be prioritised',medium:'Medium — standard queue',low:'Low — routine queue'};
+      hintEl.textContent = 'Suggested priority: '+labels[p];
+      hintEl.className = 'hint'+(p==='critical'||p==='high'?' active':'');
+    }
+    titleEl.addEventListener('input', updateHint);
+    descEl.addEventListener('input', updateHint);
+    wireFileInput('pr-photo','pr-photo-preview');
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const title = titleEl.value.trim();
+      const desc = descEl.value.trim();
+      const name = document.getElementById('pr-name').value.trim();
+      if(!title || !name){ showToast("Please fill in what's wrong and your name."); return; }
+      const priority = suggestPriority(title+' '+desc, category);
+      woCounter++;
+      const id = 'WO-'+String(woCounter).padStart(6,'0');
+      ISSUES.unshift({
+        id, assetId: state.assetId, title, description: desc, priority, status:'reported',
+        reporter: name, reportedAt: NOW.toISOString(), assignedTo:null, evidence:[],
+        timeline:[{at:NOW.toISOString(), actor:name, action:'Reported'}], resolutionNotes:''
+      });
+      state.publicSubmitted = id;
+      render();
+      showToast('Report '+id+' submitted');
+    });
+  }
+}
+
+/* ============================= INIT ============================= */
+render();
+</script>
+</body>
+</html>
